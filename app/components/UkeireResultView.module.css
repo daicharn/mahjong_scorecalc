@@ -133,11 +133,6 @@
 
   .tr_header th {
     min-width: 25px;
-    writing-mode: vertical-rl;
-  }
-
-  .tr_header th:nth-child(4) {
-    writing-mode: horizontal-tb;
   }
 
   .hai_image {
