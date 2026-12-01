@@ -45,7 +45,7 @@ export default function UkeireResultView(props: TypeUkeireResult) {
                         <tr className={styles.tr_header}>
                             <th>打牌</th>
                             <th>向聴</th>
-                            <th>受け入れ</th>
+                            <th>枚数</th>
                             <th>有効牌</th>
                         </tr>
                     </thead>
