@@ -187,6 +187,7 @@ function App() {
 
   const setAndShowUkeire = (includeSpecial: boolean) => {
     const ukeire = new DiscardEvaluator(hais.getHais(), includeSpecial).evaluate();
+    ukeire.sort((a, b) => a.shanten - b.shanten);
     setukeireDetails(ukeire);
     setshowUkeireResult(true);
   }

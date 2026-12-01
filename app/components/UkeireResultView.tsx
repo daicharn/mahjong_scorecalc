@@ -1,5 +1,6 @@
 import { BlockDivider, DiscardDetail, Hai, Hais, Meld, PlayerContext, PlayerHand, ScoreResolver, ScoreResult, TILE, YakuChecker, YakuContext, YakuDetails } from "mahjong_engine";
 import styles from "./UkeireResultView.module.css";
+import { Fragment } from "react/jsx-runtime";
 
 type TypeUkeireResult = { hais: Hais, melds: Meld[], ukeireDetails: DiscardDetail[], allTiles: Hai[], setshowUkeireResult: (isShow: boolean) => void }
 
@@ -30,6 +31,8 @@ function calcScore(hais: Hais, melds: Meld[], haiNum: number): ScoreResult {
 }
 
 export default function UkeireResultView(props: TypeUkeireResult) {
+    const minShanten = Math.min(...props.ukeireDetails.map(d => d.shanten));
+    let prevShanten = minShanten;
     return (
         <>
             <div className={styles.overlay}></div>
@@ -39,7 +42,7 @@ export default function UkeireResultView(props: TypeUkeireResult) {
                 </div>
                 <table className={`${styles.ukeire_result_table}`}>
                     <thead>
-                        <tr>
+                        <tr className={styles.tr_header}>
                             <th>打牌</th>
                             <th>向聴</th>
                             <th>受け入れ</th>
@@ -50,32 +53,37 @@ export default function UkeireResultView(props: TypeUkeireResult) {
                         {props.ukeireDetails.map((discardDetail, index) => {
                             const haisAfterDiscard = new Hais(props.hais.ids);
                             haisAfterDiscard.remove(discardDetail.haiId);
+                            const sameShanten = prevShanten === discardDetail.shanten;
+                            prevShanten = discardDetail.shanten;
                             return (
-                                <tr key={index}>
-                                    <td><img className={styles.hai_image} src={"images/" + props.allTiles[discardDetail.haiId - 1].imageUrl}></img></td>
-                                    <td>{discardDetail.shanten === 0 ? "聴牌" : discardDetail.shanten}</td>
-                                    <td>{discardDetail.ukeireCount}</td>
-                                    <td className={styles.td_yuukouhai}>
-                                        {discardDetail.ukeireDetails.map((ukeireDetail, index) => {
-                                            if (discardDetail.shanten >= 1) {
+                                <Fragment key={index}>
+                                    {sameShanten ? "" : <tr><th colSpan={4} className={styles.th_return}>シャンテン戻し</th></tr>}
+                                    <tr>
+                                        <td><img className={styles.hai_image} src={"images/" + props.allTiles[discardDetail.haiId - 1].imageUrl}></img></td>
+                                        <td>{discardDetail.shanten === 0 ? "聴牌" : discardDetail.shanten}</td>
+                                        <td>{discardDetail.ukeireCount}</td>
+                                        <td className={styles.td_yuukouhai}>
+                                            {discardDetail.ukeireDetails.map((ukeireDetail, index) => {
+                                                if (discardDetail.shanten >= 1) {
+                                                    return (
+                                                        <div key={index}>
+                                                            <img className={styles.hai_image} src={"images/" + props.allTiles[ukeireDetail.hai - 1].imageUrl}></img>
+                                                            <p>{ukeireDetail.count}</p>
+                                                        </div>
+                                                    )
+                                                }
+                                                const scoreResult = calcScore(haisAfterDiscard, props.melds, ukeireDetail.hai);
                                                 return (
                                                     <div key={index}>
                                                         <img className={styles.hai_image} src={"images/" + props.allTiles[ukeireDetail.hai - 1].imageUrl}></img>
                                                         <p>{ukeireDetail.count}</p>
+                                                        {discardDetail.shanten <= 0 ? <p>{scoreResult.han}翻</p> : ""}
                                                     </div>
                                                 )
-                                            }
-                                            const scoreResult = calcScore(haisAfterDiscard, props.melds, ukeireDetail.hai);
-                                            return (
-                                                <div key={index}>
-                                                    <img className={styles.hai_image} src={"images/" + props.allTiles[ukeireDetail.hai - 1].imageUrl}></img>
-                                                    <p>{ukeireDetail.count}</p>
-                                                    {discardDetail.shanten <= 0 ? <p>{scoreResult.han}翻</p> : ""}
-                                                </div>
-                                            )
-                                        })}
-                                    </td>
-                                </tr>
+                                            })}
+                                        </td>
+                                    </tr>
+                                </Fragment>
                             )
                         })}
                     </tbody>

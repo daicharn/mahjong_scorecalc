@@ -78,13 +78,8 @@
   width: 70%;
 }
 
-.ukeire_result_table th,
 .ukeire_result_table td {
   text-align: center;
-}
-
-.ukeire_result_table th {
-  padding-bottom: 15px;
 }
 
 .ukeire_result_table td {
@@ -116,6 +111,16 @@
   line-height: 1;
 }
 
+.tr_header th {
+  min-width: 70px;
+  padding-bottom: 10px;
+}
+
+.th_return {
+  text-align: left;
+  padding: 10px 0 10px 20px;
+}
+
 @media screen and (max-width: 768px) {
   .ukeire_result_view {
     top: 130px;
@@ -126,12 +131,12 @@
     width: 100%;
   }
 
-  .ukeire_result_table th {
+  .tr_header th {
+    min-width: 25px;
     writing-mode: vertical-rl;
-    white-space: nowrap;
   }
 
-  .ukeire_result_table th:nth-child(4) {
+  .tr_header th:nth-child(4) {
     writing-mode: horizontal-tb;
   }
 
