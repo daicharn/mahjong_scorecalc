@@ -1,7 +1,7 @@
-.naki_list{
+.naki_list {
     position: absolute;
     width: 80%;
-    height: 120px;
+    height: clamp(90px, 15vh, 120px);
     left: 0;
     right: 0;
     bottom: 0;
@@ -18,55 +18,68 @@
     overflow-x: auto;
     overflow-y: hidden;
 }
-.naki_block{
+
+.naki_block {
     flex-shrink: 0;
     padding-left: 25px;
     margin: 0 10px;
 }
 
-.hai_image.rotate90, .hai_image_result.rotate90{
+.hai_image.rotate90,
+.hai_image_result.rotate90 {
     transform: rotate(90deg) translateY(13%);
 }
 
-.naki_list_result{
+.naki_list_result {
     display: flex;
     align-items: center;
 }
-.hai_image_result{
+
+.hai_image {
+    width: auto;
+    height: clamp(60px, 12vh, 90px);
+}
+
+.hai_image_result {
     width: 60px;
     height: 80px;
 }
 
 @media screen and (max-width: 768px) {
-    .hai_image, .hai_image_result{
+
+    .hai_image,
+    .hai_image_result {
         width: 20px;
         height: 28px;
     }
 
-    .naki_list{
+    .naki_list {
         width: 95%;
         height: 75px;
     }
-    .naki_block{
+
+    .naki_block {
         margin: 0;
     }
 }
 
-@media screen and (min-width: 600px) and (max-width: 768px){
-    .hai_image{
+@media screen and (min-width: 600px) and (max-width: 768px) {
+    .hai_image {
         width: 45px;
         height: 60px;
     }
-    .hai_image_result{
+
+    .hai_image_result {
         width: 32px;
         height: 43px;
     }
 
-    .naki_list{
+    .naki_list {
         width: 95%;
         height: 120px;
     }
-    .naki_block{
+
+    .naki_block {
         margin: 5px;
     }
 }
