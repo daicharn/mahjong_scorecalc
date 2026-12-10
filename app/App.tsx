@@ -195,8 +195,10 @@ function App() {
   return (
     <div className="App">
       <TehaiView hais={hais} haiNum={HaiNum} onRemoveHai={removeHai} />
-      <TehaiInputView hais={hais} melds={melds} allTiles={allTiles} machiHais={machiHais} nakiMode={nakiMode} mode={mode} onAddHai={addHai} addMelds={addMelds} showResultView={showResultView} />
-      <NakiButtons canNaki={canNaki} haiLength={hais.length} nakiMode={nakiMode} setMode={setMode} setNakiMode={setNakiMode} />
+      <div className='input_items'>
+        <TehaiInputView hais={hais} melds={melds} allTiles={allTiles} machiHais={machiHais} nakiMode={nakiMode} mode={mode} onAddHai={addHai} addMelds={addMelds} showResultView={showResultView} />
+        <NakiButtons canNaki={canNaki} haiLength={hais.length} nakiMode={nakiMode} setMode={setMode} setNakiMode={setNakiMode} />
+      </div>
       <NakiView melds={melds} allTiles={allTiles} removeMelds={removeMelds} />
       <SettingsView isMenzen={isMenzen} hasKantsu={hasKantsu} haiLength={hais.length} haiNum={HaiNum} settings={settings} showSettings={showSettings} setShowSettings={setShowSettings} setSettings={updateSetting} />
       <NotenModal hais={hais} mode={mode} />
