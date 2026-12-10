@@ -6,6 +6,8 @@
     margin: 2px;
 }
 .tehai_cell_image{
+    width: auto;
+    height: clamp(30px, 10vh, 80px);
     cursor: pointer;
 }
 .tehai_cell_image.disable{
