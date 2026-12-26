@@ -187,6 +187,7 @@ function App() {
 
   const setAndShowUkeire = (includeSpecial: boolean) => {
     const ukeire = new DiscardEvaluator(hais.getHais(), includeSpecial).evaluate();
+    ukeire.sort((a, b) => a.shanten - b.shanten);
     setukeireDetails(ukeire);
     setshowUkeireResult(true);
   }
@@ -207,7 +208,7 @@ function App() {
       {showResult && <ResultView result={result} melds={melds} agariHai={agariHai} allTiles={allTiles} settings={settings} setShowResult={setShowResult} setMode={setMode} />}
       {(loading || showSettings) && <div className="overlay" onClick={() => setShowSettings(false)}></div>}
       {loading && <div className='loader'><div className="loader_icon"></div><p className='loader_text'>表示までしばらくお待ちください...</p></div>}
-      {showUkeireResult && <UkeireResultView ukeireDetails={ukeireDetails} allTiles={allTiles} setshowUkeireResult={setshowUkeireResult} />}
+      {showUkeireResult && <UkeireResultView hais={hais} melds={melds} ukeireDetails={ukeireDetails} allTiles={allTiles} setshowUkeireResult={setshowUkeireResult} />}
       <div className={`hamburger ${showSettings && "open"}`} onClick={() => setShowSettings(!showSettings)}>
         <span></span><span></span><span></span>
       </div>
