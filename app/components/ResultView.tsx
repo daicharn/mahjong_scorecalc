@@ -1,4 +1,4 @@
-import { Hai, Meld } from 'mahjong_engine';
+import { Hai, Melds } from 'mahjong_engine';
 import { AgariVal, Mode, resType, Settings } from '../modules/TypeDefs';
 import { NakiViewResult } from './NakiView';
 import { ResultTableFusuu, ResultTableHonsuu } from './ResultTable';
@@ -6,7 +6,7 @@ import { AgariUtils } from '../modules/AgariUtils';
 import { CommonUtils } from '../modules/CommonUtils';
 import styles from './ResultView.module.css';
 
-type TypeResult = {result: resType | undefined, melds: Meld[], agariHai: Hai, allTiles: Hai[], settings: Settings, setShowResult: (isShow: boolean) => void, setMode: (mode: Mode) => void}
+type TypeResult = {result: resType | undefined, melds: Melds, agariHai: Hai, allTiles: Hai[], settings: Settings, setShowResult: (isShow: boolean) => void, setMode: (mode: Mode) => void}
 
 export default function ResultView(props : TypeResult){
   if(!props.result || !props.result.yakuMapObj) return null;
@@ -17,7 +17,7 @@ export default function ResultView(props : TypeResult){
     <div className={styles.result_view}>
       <div className={styles.result_tehai_outer}>
         <div className={styles.result_tehai}>
-          {blocks.getBlockHais().map((block, indexBlock) => {
+          {blocks.toArray().map((block, indexBlock) => {
             return (
               <div key={indexBlock} className={styles.result_hai_block}>
                 {block.getHais().map((h, indexHai) => {

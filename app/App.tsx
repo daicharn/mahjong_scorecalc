@@ -1,6 +1,6 @@
 "use client";
 
-import { Hai, Meld, PlayerHand, ShantenCalculator, TILE, DiscardEvaluator, DiscardDetail } from 'mahjong_engine';
+import { Hai, Meld, PlayerHand, ShantenCalculator, TILE, DiscardEvaluator, DiscardDetail, Melds } from 'mahjong_engine';
 import { Hais } from 'mahjong_engine';
 import { MachiCalculator } from 'mahjong_engine';
 import { useState } from 'react';
@@ -25,7 +25,7 @@ import UkeireResultView from './components/UkeireResultView';
 
 function App() {
   const [hais, setHais] = useState<Hais>(new Hais());
-  const [melds, setMelds] = useState<Meld[]>([]);
+  const [melds, setMelds] = useState<Melds>(new Melds());
   const [machiHais, setmachiHais] = useState<Hai[]>([]);
   const [result, setResult] = useState<resType>();
   const [loading, setLoading] = useState(false);
@@ -59,7 +59,7 @@ function App() {
   const canNaki = HaiNum - hais.length > 4;
 
   const allTiles = useMemo(() => {
-    return Array.from({ length: 35 }, (_, i) => new Hai(i + 1));
+    return [...Array.from({ length: 34 }, (_, i) => new Hai(i + 1)), new Hai(TILE.BACK)];
   }, []);
 
   const updateTensuuMode = (newHais: Hais) => {
@@ -87,14 +87,13 @@ function App() {
 
   const updateMachiAndShanten = (newHais: Hais) => {
     if (newHais.length === HaiNum - 1) {
-      const machiHais = new MachiCalculator(newHais.getHais())
-        .calculate()
-        .map(m => new Hai(m));
+      const machiHais = new MachiCalculator(newHais)
+        .calculate();
 
       setmachiHais(machiHais);
 
       if (machiHais.length === 0) {
-        const shanten = new ShantenCalculator(newHais.getHais()).calculate();
+        const shanten = new ShantenCalculator(newHais).calculate();
         if (shanten >= 1) setMode(Mode.Noten);
       }
     }
@@ -103,19 +102,17 @@ function App() {
     }
   }
 
-  const updateHais = async (fn: (h: Hais) => void) => {
-    const newHais = new Hais(hais.ids);
-    fn(newHais);
-    newHais.sort();
+  const updateHais = async (newHais: Hais) => {
+    const sortedNewHais = newHais.sorted();
 
     if (settings.calcmode == CalcModeVal.Tensuu) {
-      updateTensuuMode(newHais);
-      updateMachiAndShanten(newHais);
+      updateTensuuMode(sortedNewHais);
+      updateMachiAndShanten(sortedNewHais);
     }
     else if (settings.calcmode == CalcModeVal.Ukeire) {
-      updateUkeireMode(newHais);
+      updateUkeireMode(sortedNewHais);
     }
-    setHais(newHais);
+    setHais(sortedNewHais);
   };
 
   const showResultView = async (agariHaiId: number) => {
@@ -123,7 +120,7 @@ function App() {
     try {
       const agariHai = new Hai(agariHaiId);
       const ctx = new MapSettingsToContext(agariHai, settings).toContext();
-      const data = await new MahjongAPIGetter("https://mahjong-api.daicharn.deno.net/calc", hais.ids, melds, ctx).get();
+      const data = await new MahjongAPIGetter("https://mahjong-api.daicharn.deno.net/calc", hais, melds, ctx).get();
       setResult(data);
       setShowResult(true);
       setAgariHai(agariHai);
@@ -134,11 +131,11 @@ function App() {
   };
 
   const addMelds = (id: number) => {
-    const newMeld: Meld = Meld.from(id, MeldUtils.getMeldType(nakiMode));
-    const nextMelds: Meld[] = [...melds, newMeld];
+    const newMeld: Meld = Meld.fromHaiId(id, MeldUtils.getMeldType(nakiMode));
+    const nextMelds: Melds = Melds.fromMeld([...melds.toArray(), newMeld]);
     setMelds(nextMelds);
-    setIsMenzen(new PlayerHand(hais.getHais(), nextMelds).isMenzen());
-    setHasKantsu(nextMelds.some(m => m.isKantsu()));
+    setIsMenzen(new PlayerHand(hais, nextMelds).isMenzen());
+    setHasKantsu(nextMelds.toArray().some(m => m.isKantsu()));
 
     const nextHaiNum = HaiNum - 3;
     const nextCanNaki = nextHaiNum - hais.length > 4;
@@ -149,18 +146,18 @@ function App() {
   };
 
   const removeMelds = (index: number) => {
-    const nextMelds: Meld[] = melds.toSpliced(index, 1);
+    const nextMelds: Melds = new Melds(melds.toArray().toSpliced(index, 1));
     setMode(Mode.Normal);
     resetNakiMode();
     setResult(undefined);
     setmachiHais([]);
     setMelds(nextMelds);
-    setIsMenzen(new PlayerHand(hais.getHais(), nextMelds).isMenzen());
-    setHasKantsu(nextMelds.some(m => m.isKantsu()));
+    setIsMenzen(new PlayerHand(hais, nextMelds).isMenzen());
+    setHasKantsu(nextMelds.toArray().some(m => m.isKantsu()));
   };
 
-  const addHai = (id: number) => updateHais(h => h.push(id));
-  const removeHai = (id: number) => updateHais(h => h.remove(id));
+  const addHai = (id: number) => updateHais(hais.add(new Hai(id)));
+  const removeHai = (id: number) => updateHais(hais.removeAt(new Hai(id)));
 
   const resetNakiMode = () => setNakiMode({
     none: true,
@@ -175,7 +172,7 @@ function App() {
     resetNakiMode();
     setResult(undefined);
     setHais(new Hais());
-    setMelds([]);
+    setMelds(new Melds());
     setmachiHais([]);
     setIsMenzen(true);
     setHasKantsu(false);
@@ -186,7 +183,7 @@ function App() {
   };
 
   const setAndShowUkeire = (includeSpecial: boolean) => {
-    const ukeire = new DiscardEvaluator(hais.getHais(), includeSpecial).evaluate();
+    const ukeire = new DiscardEvaluator(hais, includeSpecial).evaluate();
     ukeire.sort((a, b) => a.shanten - b.shanten);
     setukeireDetails(ukeire);
     setshowUkeireResult(true);

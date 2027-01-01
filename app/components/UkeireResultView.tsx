@@ -1,17 +1,17 @@
-import { BlockDivider, DiscardDetail, Hai, Hais, Meld, PlayerContext, PlayerHand, ScoreResolver, ScoreResult, TILE, YakuChecker, YakuContext, YakuDetails } from "mahjong_engine";
+import { BlockDivider, DiscardDetail, Hai, Hais, Melds, PlayerContext, PlayerHand, ScoreResolver, ScoreResult, TILE, YakuChecker, YakuContext, YakuDetails } from "mahjong_engine";
 import styles from "./UkeireResultView.module.css";
 import { Fragment } from "react/jsx-runtime";
 
-type TypeUkeireResult = { hais: Hais, melds: Meld[], ukeireDetails: DiscardDetail[], allTiles: Hai[], setshowUkeireResult: (isShow: boolean) => void }
+type TypeUkeireResult = { hais: Hais, melds: Melds, ukeireDetails: DiscardDetail[], allTiles: Hai[], setshowUkeireResult: (isShow: boolean) => void }
 
-function calcScore(hais: Hais, melds: Meld[], haiNum: number): ScoreResult {
-    const haisUkeire = [...hais, new Hai(haiNum)];
+function calcHonsuu(hais: Hais, melds: Melds, haiNum: number): number {
+    const haisUkeire = hais.add(new Hai(haiNum));
     const hand = new PlayerHand(haisUkeire, melds);
     const ctx = new PlayerContext({ agariHai: new Hai(haiNum), isTsumo: false, playerWind: TILE.WIND.EAST, roundWind: TILE.WIND.EAST });
     const blocks = new BlockDivider(haisUkeire).divide();
     let contextMax: YakuContext = new YakuContext(hand, ctx, blocks[0]!);
     let detailsMax: YakuDetails = new YakuChecker(contextMax).check();
-    let scoreResultMax: ScoreResult = new ScoreResolver(contextMax, detailsMax).resolve();;
+    let scoreResultMax: ScoreResult = new ScoreResolver(contextMax, detailsMax).resolve();
     for (let i = 1; i < blocks.length; i++) {
         const context = new YakuContext(hand, ctx, blocks[i]);
         const yakuMap = new YakuChecker(context).check();
@@ -27,7 +27,7 @@ function calcScore(hais: Hais, melds: Meld[], haiNum: number): ScoreResult {
         }
     }
 
-    return scoreResultMax;
+    return scoreResultMax.han;
 }
 
 export default function UkeireResultView(props: TypeUkeireResult) {
@@ -51,8 +51,7 @@ export default function UkeireResultView(props: TypeUkeireResult) {
                     </thead>
                     <tbody>
                         {props.ukeireDetails.map((discardDetail, index) => {
-                            const haisAfterDiscard = new Hais(props.hais.ids);
-                            haisAfterDiscard.remove(discardDetail.haiId);
+                            const haisAfterDiscard = props.hais.removeAt(new Hai(discardDetail.haiId));
                             const sameShanten = prevShanten === discardDetail.shanten;
                             prevShanten = discardDetail.shanten;
                             return (
@@ -72,12 +71,12 @@ export default function UkeireResultView(props: TypeUkeireResult) {
                                                         </div>
                                                     )
                                                 }
-                                                const scoreResult = calcScore(haisAfterDiscard, props.melds, ukeireDetail.hai);
+                                                const honsuu = calcHonsuu(haisAfterDiscard, props.melds, ukeireDetail.hai);
                                                 return (
                                                     <div key={index}>
                                                         <img className={styles.hai_image} src={"images/" + props.allTiles[ukeireDetail.hai - 1].imageUrl}></img>
                                                         <p>{ukeireDetail.count}</p>
-                                                        {discardDetail.shanten <= 0 ? <p>{scoreResult.han}翻</p> : ""}
+                                                        {discardDetail.shanten <= 0 ? <p>{honsuu}翻</p> : ""}
                                                     </div>
                                                 )
                                             })}

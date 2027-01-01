@@ -1,14 +1,14 @@
-import { Meld, PlayerContext } from "mahjong_engine";
+import { Hais, Melds, PlayerContext } from "mahjong_engine";
 import { resType } from "./TypeDefs";
 
 export class MahjongAPIGetter{
     private url: string;
-    private haiIds: number[];
-    private melds: Meld[];
+    private hais: Hais;
+    private melds: Melds;
     private ctx: PlayerContext;
-    constructor(url: string, haiIds: number[], melds: Meld[], ctx: PlayerContext){
+    constructor(url: string, hais: Hais, melds: Melds, ctx: PlayerContext){
         this.url = url;
-        this.haiIds = haiIds;
+        this.hais = hais;
         this.melds = melds;
         this.ctx = ctx;
     }
@@ -18,8 +18,8 @@ export class MahjongAPIGetter{
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          haiIds: this.haiIds,
-          melds: this.melds.map(m => ({
+          haiIds: this.hais.toArray().map(h => h.getId()),
+          melds: this.melds.toArray().map(m => ({
             type: m.getType(),
             hais: m.getHais().map(h => h.getId())
           })),

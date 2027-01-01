@@ -1,11 +1,11 @@
-import { Hai, Hais, Meld, MeldType, TILE } from "mahjong_engine";
+import { Hai, Hais, Meld, Melds, MeldType, TILE } from "mahjong_engine";
 import { Mode, NakiMode } from "./TypeDefs";
 
 export class HandState{
     private hais: Hais;
-    private melds: Meld[];
+    private melds: Melds;
     private fourIds: Set<number>;
-    constructor(hais: Hais, melds: Meld[]){
+    constructor(hais: Hais, melds: Melds){
         this.hais = hais;
         this.melds = melds;
         this.fourIds = this.getFourIds();
@@ -15,9 +15,10 @@ export class HandState{
         return new Set(this.getUsedLimitHais(0).map(h => h.getId()));
     }
 
-    private getNumNaki(haiId: number): number{
+    private getNumNaki(hai: Hai): number{
       let nakiCount = 0;
-      this.melds.forEach(meld => {
+      this.melds.toArray().forEach(meld => {
+        const haiId = hai.getId();
         const minId = meld.minHai.getId();
         switch(meld.getType()){
           case MeldType.CHI:
@@ -52,19 +53,16 @@ export class HandState{
     }
     
     public getUsedLimitHais(value: number): Hai[]{
-      const usedHais = this.hais.getHais().filter(h => {
-        const haiId = h.getId();
-        
-        const countInHand = this.hais.count(haiId);
+      const usedHais = this.hais.toArray().filter(h => {
+        const countInHand = this.hais.count(h);
         return countInHand >= 4 - value;
       });
       
-      const usedMelds = this.melds
+      const usedMelds = this.melds.toArray()
         .flatMap(m => this.getUsedMeldHais(m))
         .filter(h => {
-          const haiId = h.getId();
-          const countInHand = this.hais.count(haiId);
-          const countInNaki = this.getNumNaki(haiId);
+          const countInHand = this.hais.count(h);
+          const countInNaki = this.getNumNaki(h);
           return countInNaki + countInHand >= 4 - value
         });
     
@@ -96,13 +94,13 @@ export class HandState{
       return true;
     }
     
-    public canShowTile(haiId: number, machiIds: Set<number>, hais: Hais, mode: Mode, nakiMode: NakiMode): boolean {
-      const isMachi = machiIds.size === 0 || machiIds.has(haiId);
-      const isNotFour = !this.fourIds.has(haiId);
+    public canShowTile(hai: Hai, machiIds: Set<number>, hais: Hais, mode: Mode, nakiMode: NakiMode): boolean {
+      const isMachi = machiIds.size === 0 || machiIds.has(hai.getId());
+      const isNotFour = !this.fourIds.has(hai.getId());
     
       if(mode === Mode.Normal) return isMachi && isNotFour;
-      if(mode === Mode.Naki) return this.isNotNakiLimit(haiId, nakiMode);
-      if(mode === Mode.Agari) return hais.ids.includes(haiId);
+      if(mode === Mode.Naki) return this.isNotNakiLimit(hai.getId(), nakiMode);
+      if(mode === Mode.Agari) return hais.toArray().map(h => h.getId()).includes(hai.getId());
       if(mode === Mode.Noten || mode === Mode.Ukeire) return false;
 
       return false;

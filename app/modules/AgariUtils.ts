@@ -25,14 +25,14 @@ export class AgariUtils{
 
         const [machiType, blockHais] = machi;
 
-        const blockIndex = blocks.getBlockHais().findIndex(block => CommonUtils.blockEquals(block, blockHais));
+        const blockIndex = blocks.toArray().findIndex(block => CommonUtils.blockEquals(block, blockHais));
         const machiIndex = MachiUtils.calcMachiIndex(blockHais.getHais(), machiType, agariHaiId);
 
         return [blockIndex, machiIndex];
     }
 
     static calcChitoiAgariIndex(blocks: BlockHaisList, agariHaiId: number): number[] | null {
-        const blockIndex = blocks.getBlockHais()
+        const blockIndex = blocks.toArray()
             .findIndex(block => block.getType() === BlockType.CHITOI && block.minHai.getId() === agariHaiId);
         if(blockIndex === -1) return null;
 
@@ -40,7 +40,7 @@ export class AgariUtils{
     }
 
     static calcKokushiAgariIndex(blocks: BlockHaisList, agariHaiId: number): number[] | null {
-    const blockKokushi = blocks.getBlockHais().find(block => block.getType() === BlockType.KOKUSHI);
+    const blockKokushi = blocks.toArray().find(block => block.getType() === BlockType.KOKUSHI);
     if(blockKokushi === undefined) return null;
     const machiIndex = blockKokushi.getHais().findIndex(h => h.getId() === agariHaiId);
     if(machiIndex === -1) return null;
