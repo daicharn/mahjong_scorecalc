@@ -1,11 +1,11 @@
-import { Hai, Hais, Meld } from "mahjong_engine";
+import { Hai, Hais, Melds } from "mahjong_engine";
 import { Mode, NakiMode } from '../modules/TypeDefs';
 import { HandState } from '../modules/HandState';
 import styles from './TehaiInputView.module.css';
 
 type TehaiInputProps = { 
   hais: Hais,
-  melds: Meld[],
+  melds: Melds,
   allTiles: Hai[],
   machiHais: Hai[],
   nakiMode: NakiMode,
@@ -46,7 +46,7 @@ export default function TehaiInputView(props: TehaiInputProps){
           .filter(i => !(r === 3 && i % 9 >= 7))
           .map(i => (
           <div key={i} className={styles.tehai_cell}>
-          {handState.canShowTile(i + 1, machiIds, props.hais, props.mode, props.nakiMode)
+          {handState.canShowTile(new Hai(i + 1), machiIds, props.hais, props.mode, props.nakiMode)
             ?(<img className={styles.tehai_cell_image} src={"images/" + props.allTiles[i].imageUrl} onPointerDown={() => onTileClick(i, props)}></img>)
             :(<img className={`${styles.tehai_cell_image} ${styles.disable}`} src={"images/" + props.allTiles[34].imageUrl}></img>)
           }

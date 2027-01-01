@@ -1,4 +1,4 @@
-import { BlockHais, BlockType, Hai, MachiType, Meld, MeldType } from "mahjong_engine";
+import { BlockHais, BlockType, Hai, MachiType, Meld, MeldType, TILE } from "mahjong_engine";
 import { fuDetailObj, scoreRes } from "../modules/TypeDefs";
 import { AnkanBlock, NakiBlock } from "./NakiView";
 import { MachiUtils } from "../modules/MachiUtils";
@@ -9,21 +9,21 @@ type TypeFusuu = {fuCeiled: number, fuBasic: number, fuDetail: fuDetailObj[], al
 
 function hideHaisFromMachiType(hais: Hai[], machiType: MachiType | undefined, minHaiId: number): Hai[]{
   const index = MachiUtils.calcMachiIndex(hais, machiType, minHaiId);
-  return index === -1 ? hais : hais.toSpliced(index, 1, new Hai(35));
+  return index === -1 ? hais : hais.toSpliced(index, 1, new Hai(TILE.BACK));
 }
 
 function makeHaisFromMentsuType(minHaiId: number, mentsuType: BlockType | MeldType, machiType: MachiType | undefined): Hai[]{
   switch(mentsuType){
     case BlockType.JANTO:
-      return hideHaisFromMachiType(BlockHais.from(minHaiId, BlockType.JANTO).getHais(), machiType, minHaiId);
+      return hideHaisFromMachiType(BlockHais.fromHaiId(minHaiId, BlockType.JANTO).getHais(), machiType, minHaiId);
     case BlockType.SHUNTSU:
-      return hideHaisFromMachiType(BlockHais.from(minHaiId, BlockType.SHUNTSU).getHais(), machiType, minHaiId);
+      return hideHaisFromMachiType(BlockHais.fromHaiId(minHaiId, BlockType.SHUNTSU).getHais(), machiType, minHaiId);
     case BlockType.KOTSU:
     case MeldType.PON:
-      return BlockHais.from(minHaiId, BlockType.KOTSU).getHais();
+      return BlockHais.fromHaiId(minHaiId, BlockType.KOTSU).getHais();
     case MeldType.MINKAN:
     case MeldType.ANKAN:
-      return Meld.from(minHaiId, MeldType.ANKAN).getHais();
+      return Meld.fromHaiId(minHaiId, MeldType.ANKAN).getHais();
     default:
       return [];
   }

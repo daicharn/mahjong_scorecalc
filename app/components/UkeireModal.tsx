@@ -18,7 +18,7 @@ function getShantenText(shanten: number){
 
 export default function NotenModal(props: TypeUkeire){
     if(props.mode === Mode.Ukeire){
-        const shanten = new ShantenCalculator(props.hais.getHais()).calculate();
+        const shanten = new ShantenCalculator(props.hais).calculate();
         return (
             <Modal className={"modal_ukeire"} h2={getShantenText(shanten)} p={"以下をクリックして有効牌を計算"}>
                 <button className={styles.modal_btn} onClick={() => props.setAndShowUkeire(true)}>七対子・国士を考慮</button>
