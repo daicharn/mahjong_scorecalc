@@ -1,7 +1,7 @@
 .settings_view {
     position: absolute;
     top: 0;
-    left: -500px;
+    left: -550px;
     transition: left .5s ease;
 }
 
@@ -11,7 +11,8 @@
 
 .settings_panel {
     position: fixed;
-    width: 500px;
+    overflow-y: auto;
+    width: 550px;
     height: 100vh;
     background: #bbbbbbd7;
     color: #131313;
@@ -21,7 +22,7 @@
 
 .settings_tab {
     position: relative;
-    left: 500px;
+    left: 550px;
     width: 30px;
     height: 100vh;
     background: rgba(221, 221, 221, 0.761);
@@ -76,6 +77,10 @@
 
 .tablist button.active {
     border-bottom: 2px solid #131313;
+}
+
+.radioList {
+    margin: 25px 0;
 }
 
 @media (hover: hover) {

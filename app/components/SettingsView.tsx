@@ -15,13 +15,13 @@ export default function SettingsView(props: SettingsProps){
     
     const agariButtons: Radio[] = [
         {
-        label: "ツモ",
-        value: AgariVal.Tsumo,
+        label: "ロン",
+        value: AgariVal.Ron,
         disable: false
         },
         {
-        label: "ロン",
-        value: AgariVal.Ron,
+        label: "ツモ",
+        value: AgariVal.Tsumo,
         disable: false
         }
     ]
@@ -139,7 +139,7 @@ export default function SettingsView(props: SettingsProps){
               <button className={activeTab === "score" ? styles.active : ""} onClick={() => setActiveTab("score")}>点数計算詳細</button>
               <button className={activeTab === "select" ? styles.active : ""} onClick={() => setActiveTab("select")}>モード選択</button>
             </div>
-            <div style={activeTab === "score" ? {display: "block"} : {display: "none"}}>
+            <div className={styles.radioList} style={activeTab === "score" ? {display: "block"} : {display: "none"}}>
               <SettingRadioBtn label={"アガリ"} name={"agari"} radio={agariButtons} onChange={props.setSettings} />
               <SettingRadioBtn label={"立直"} name={"riichi"} radio={riichiButtons} onChange={props.setSettings} />
               <SettingRadioBtn label={"一発"} name={"ippatsu"} radio={ippatsuButtons} hidden={props.settings.riichi === RiichiVal.None} onChange={props.setSettings} />
@@ -148,7 +148,7 @@ export default function SettingsView(props: SettingsProps){
               <SettingRadioBtn label={"特殊役"} name={"other"} radio={OtherButtons} onChange={props.setSettings} />
               <SettingsStepper label={"ドラ"} name={"dora"} start={0} min={0} max={52} onChange={props.setSettings} />
             </div>
-            <div style={activeTab === "select" ? {display: "block"} : {display: "none"}}>
+            <div className={styles.radioList} style={activeTab === "select" ? {display: "block"} : {display: "none"}}>
               <SettingRadioBtn label={"モード"} name={"calcmode"} radio={CalcModeButtons} onChange={props.setSettings} isLocked={props.haiNum - props.haiLength <= 1}/>
             </div>
           </div>

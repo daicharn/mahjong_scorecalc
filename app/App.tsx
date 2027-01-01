@@ -45,7 +45,7 @@ function App() {
     ankan: false
   });
   const [settings, setSettings] = useState<Settings>({
-    agari: AgariVal.Tsumo,
+    agari: AgariVal.Ron,
     riichi: RiichiVal.None,
     ippatsu: BoolVal.False,
     playerwind: WindVal.EAST,
